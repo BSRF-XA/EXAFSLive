@@ -1,0 +1,42 @@
+services:
+  compute:
+    build: .
+    init: true
+    restart: unless-stopped
+    entrypoint:
+      - /usr/bin/flock
+      - --nonblock
+      - --no-fork
+      - /run/exafs/instance.lock
+      - /bin/sh
+      - -ec
+      - 'rm -f /run/exafs/http.sock; exec .venv/bin/python -u backend/server.py "$$@"'
+      - exafslive
+    command: ["--work-dir", "/data", "--unix-socket", "/run/exafs/http.sock", "--public-origin", "${EXAFS_ORIGIN:?}"]
+    network_mode: none
+    volumes:
+      - data:/data
+      - socket:/run/exafs
+    healthcheck:
+      test: ["CMD", ".venv/bin/python", "-c", "import socket; s=socket.socket(socket.AF_UNIX); s.settimeout(3); s.connect('/run/exafs/http.sock'); s.close()"]
+      interval: 5s
+      timeout: 4s
+      retries: 12
+
+  web:
+    image: public.ecr.aws/docker/library/nginx:stable-alpine
+    restart: unless-stopped
+    depends_on:
+      compute:
+        condition: service_healthy
+    ports:
+      - "${EXAFS_IP:?}:${EXAFS_PORT:?}:443"
+    volumes:
+      - socket:/run/exafs:ro
+      - ./.exafslive/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./.exafslive/tls:/etc/exafslive/tls:ro
+      - ./.exafslive/users.htpasswd:/etc/exafslive/users.htpasswd:ro
+
+volumes:
+  data:
+  socket:

@@ -1,0 +1,16 @@
+**
+!backend/
+!backend/**
+!dist/
+!dist/**
+!examples/
+!examples/**
+!reference/
+!reference/**
+!scripts/
+!scripts/install.sh
+!scripts/doctor.py
+!requirements-compute.txt
+!constraints-linux-cpu.txt
+**/__pycache__/
+**/*.pyc
