@@ -1,0 +1,11 @@
+/.venv/
+/work/
+/home/
+/.cache/
+/.pytest_cache/
+__pycache__/
+*.py[cod]
+.env
+*.pem
+*.key
+*.htpasswd

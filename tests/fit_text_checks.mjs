@@ -1,0 +1,20 @@
+import assert from 'node:assert/strict';
+import {fitStatus,fitStateChanged,taskSummary} from '../dist/fit-status.mjs';
+import {convergenceLabel,fitNotes,boundaryLabel,missingStandardErrors} from '../dist/fit-notes.mjs';
+const p={role:'coordination',scope:'g1',value:6,vary:true,minimum:0,maximum:12,stderr:.2},f={converged:true,state:{groups:{}},config:{kmin:2.5},parameters:[p],dataRevision:1},r={state:structuredClone(f.state),fitConfig:structuredClone(f.config),specs:[structuredClone(p)],fit:structuredClone(f),dataRevision:1};
+assert.equal(fitStatus(r).state,'complete');assert(!fitStateChanged(r,r.fit));
+for(const [target,key,value]of [['fitConfig','kmin',3],['specs','maximum',14],['specs','vary',false]]){const changed=structuredClone(r);(target==='specs'?changed.specs[0]:changed[target])[key]=value;assert.equal(fitStatus(changed).state,'modified');}
+assert.equal(fitStatus({...r,fit:null,fitOutcome:{status:'succeeded'},dataRevision:2,fitHistory:[f]}).state,'idle');
+assert.equal(convergenceLabel({}),'Convergence not recorded');assert.equal(fitStatus({...r,fit:{...f,converged:undefined}}).title,'Fit ended');
+assert.equal(convergenceLabel({converged:false}),'Current best · not converged');
+assert.equal(taskSummary({lastJob:{kind:'model',status:{status:'succeeded'}}}),'FEFF model ready.');
+assert.equal(taskSummary({lastJob:{kind:'preprocess',status:{status:'failed'}}}),'Calculation failed.');
+assert.equal(taskSummary({lastJob:{kind:'preprocess',status:{status:'cancelled'}}}),'Calculation stopped.');
+assert.equal(fitStatus({submitting:true,submittingKind:'model'}).title,'Calculating FEFF paths');
+assert.equal(boundaryLabel({...p,value:.0001,at_bound:true}),'Near lower bound');assert.equal(boundaryLabel({...p,value:11.9999,at_bound:true}),'Near upper bound');
+assert(missingStandardErrors({parameters:[{vary:true,stderr:null}]}));assert(!missingStandardErrors({parameters:[{vary:false,stderr:null}]}));
+const diagnostics=['An actual calculation error','Reduced chi-square >10: the stated noise does not explain the residual; review model mismatch and systematic errors.'];
+assert.deepEqual(fitNotes({diagnostics,statistics:{reduced_chi_square:11}}),['An actual calculation error']);
+assert.deepEqual(fitNotes({diagnostics}),['An actual calculation error']);
+assert.deepEqual(fitNotes({diagnostics:['Approximate errors unavailable: incomplete convergence, active bounds, or singular covariance.']}),['Standard errors not reported.']);
+console.log('Result state and wording checks passed.');

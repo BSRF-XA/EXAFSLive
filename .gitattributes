@@ -1,0 +1,14 @@
+* text=auto eol=lf
+*.woff2 binary
+*.exafslive binary
+*.zip binary
+
+# Keep the released scientific inputs, reference tables and vendor records byte-identical.
+*.cif -text
+*.xdi -text
+*.xmu -text
+*.xyz -text
+*.dat -text
+*.csv -text
+*.json -text
+**/*.dist-info/RECORD -text

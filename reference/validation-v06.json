@@ -1,0 +1,44 @@
+{
+  "actual_feff_systems": [
+    {
+      "system": "Cu_fcc",
+      "reference": "Measured Cu foil at 10 K",
+      "paths": 3,
+      "groups": 3,
+      "cluster_atoms": 19,
+      "feff_seconds": 0.834,
+      "cache_reuse": true
+    },
+    {
+      "system": "Fe_bcc",
+      "reference": "Synthetic spectrum for software testing only",
+      "paths": 4,
+      "groups": 4,
+      "cluster_atoms": 15,
+      "feff_seconds": 0.893,
+      "cache_reuse": true
+    },
+    {
+      "system": "ZnS_zincblende",
+      "reference": "Synthetic spectrum for software testing only",
+      "paths": 2,
+      "groups": 2,
+      "cluster_atoms": 17,
+      "feff_seconds": 0.93,
+      "cache_reuse": true
+    },
+    {
+      "system": "ZnN4_cluster",
+      "reference": "Synthetic spectrum for software testing only",
+      "paths": 5,
+      "groups": 5,
+      "cluster_atoms": 5,
+      "feff_seconds": 0.828,
+      "cache_reuse": true
+    }
+  ],
+  "initial_chi_max_error_bound": 7e-16,
+  "cu_regression_ft_error_bound": 5e-13,
+  "api_import_and_feff": true,
+  "browser_qa": false
+}

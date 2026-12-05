@@ -1,0 +1,91 @@
+[
+  {
+    "id": "cu-start",
+    "name": "Cu foil · K edge",
+    "description": "10 K experiment with the original FEFF reference. Drag parameters and run a fit.",
+    "type": "project",
+    "file": "./demo/cu-start.exafslive",
+    "links": [
+      [
+        "Download raw data & structure",
+        "./handoff/demo-data.zip"
+      ]
+    ]
+  },
+  {
+    "id": "cu-fitted",
+    "name": "Cu foil · saved fit",
+    "description": "The original fitted example. Compare experiment, fit and subsequent manual adjustments.",
+    "type": "project",
+    "file": "./demo/cu-fitted.exafslive",
+    "links": [
+      [
+        "Download raw data & structure",
+        "./handoff/demo-data.zip"
+      ]
+    ]
+  },
+  {
+    "id": "feo",
+    "name": "FeO powder · Fe K edge",
+    "description": "Experimental transmission data, APS 20-BM. Rock-salt initial structure with Fe–O and Fe–Fe scattering paths.",
+    "type": "bundle",
+    "file": "./examples/feo.json",
+    "links": [
+      [
+        "Experimental data",
+        "./examples/feo_rt1.xdi"
+      ],
+      [
+        "Initial CIF",
+        "./examples/FeO_rocksalt.cif"
+      ],
+      [
+        "Source",
+        "https://github.com/xraypy/xraylarch/blob/9dba4770d3a80321037c9d70e67551c098e009b2/examples/xafsdata/feo_rt1.xdi"
+      ]
+    ]
+  },
+  {
+    "id": "pt",
+    "name": "Pt foil · L₃ edge",
+    "description": "Experimental transmission data, APS 13-ID-C. FCC initial structure and Pt L₃ scattering paths.",
+    "type": "bundle",
+    "file": "./examples/pt.json",
+    "links": [
+      [
+        "Experimental data",
+        "./examples/pt_metal_rt.xdi"
+      ],
+      [
+        "Initial CIF",
+        "./examples/Pt_fcc.cif"
+      ],
+      [
+        "Source",
+        "https://github.com/xraypy/xraylarch/blob/9dba4770d3a80321037c9d70e67551c098e009b2/examples/xafsdata/pt_metal_rt.xdi"
+      ]
+    ]
+  },
+  {
+    "id": "ni",
+    "name": "Ni metal · K edge",
+    "description": "Measured Ni foil from the Larch examples. FCC initial structure, seven FEFF paths and an independent Larch fitting comparison.",
+    "type": "bundle",
+    "file": "./examples/ni.json",
+    "links": [
+      [
+        "Experimental data",
+        "./examples/ni_metal_rt.xdi"
+      ],
+      [
+        "Initial CIF",
+        "./examples/Ni_fcc.cif"
+      ],
+      [
+        "Source",
+        "https://github.com/xraypy/xraylarch/blob/8e0b4f0673e3ef236929e63b90e08a34578f2e2e/examples/xafsdata/ni_metal_rt.xdi"
+      ]
+    ]
+  }
+]

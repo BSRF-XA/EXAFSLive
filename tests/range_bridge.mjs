@@ -1,0 +1,11 @@
+import fs from 'node:fs';
+import {groupRangeMetrics,ensureFitScope} from '../dist/fit-scope.mjs';
+const {data,state,configs}=JSON.parse(fs.readFileSync(0,'utf8'));
+const record={modelId:'test',dataRevision:1,state:structuredClone(state),baseline:structuredClone(state),fitConfig:{...configs[0]}};
+const results=configs.map(cfg=>{record.fitConfig={...record.fitConfig,...cfg};ensureFitScope(record,data);return {metrics:groupRangeMetrics(data,state,cfg),groups:record.fitConfig.fit_groups};});
+record.fitConfig.group_selection='manual';record.fitConfig.fit_groups=[data.groups.at(-1).id];record.fitConfig.rmax=2.5;ensureFitScope(record,data);
+const manual=record.fitConfig.fit_groups;
+record.fitConfig.group_selection='peak_in_interval';ensureFitScope(record,data);const before=record.fitConfig.fit_groups.slice();
+for(const s of Object.values(record.state.groups))s.sigma2=.01;
+ensureFitScope(record,data);
+console.log(JSON.stringify({results,manual,stable:JSON.stringify(before)===JSON.stringify(record.fitConfig.fit_groups)}));

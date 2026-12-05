@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><base href="/_ui/0.14.6-20261118-1/"><meta name="viewport" content="width=device-width,initial-scale=1"><title>EXAFS Live</title><link rel="icon" href="data:,"><link rel="stylesheet" href="./workbench.css"><link rel="stylesheet" href="./workspace.css"><link rel="stylesheet" href="./refinement.css"><link rel="stylesheet" href="./refresh.css"><link rel="stylesheet" href="./studio.css"><link rel="stylesheet" href="./interaction.css"><link rel="stylesheet" href="./fit-scope.css"><link rel="stylesheet" href="./workspace-modes.css"></head>
+<body data-mobile-view="analysis">
+<header><div class="brand"><svg viewBox="0 0 34 28" aria-hidden="true"><path d="M2 15h5l3-9 5 17 5-18 4 14 3-4h5"/></svg>EXAFS Live</div><nav class="mode-switch" aria-label="Work mode"><button data-mode="forward" aria-pressed="true">Forward calculation</button><button data-mode="fit" aria-pressed="false">Fit</button></nav><div class="toolbar"><select id="language" aria-label="Language"><option value="en">English</option><option value="zh">中文</option></select><button id="help">Help</button><span id="connection" class="badge">Connecting</span><button id="example">Examples</button><details class="project-menu"><summary>Project</summary><div><button id="open-project">Open project</button><button id="save-project">Save project</button><button id="export">Export</button></div></details></div></header>
+<div id="offline" class="offline-banner" hidden>Compute service unavailable. Reload to reconnect.</div>
+<div class="workspace">
+<aside class="library"><button id="import">+ Import spectra</button><div id="spectrum-list"></div><button class="small" id="merge" title="Average selected measurements of the same sample and conditions">Average repeat scans</button></aside>
+<main id="drop-target">
+<div class="titlebar"><div><h1 id="spectrum-title">Open a spectrum</h1><div id="spectrum-meta" class="subtitle">Import an experimental spectrum or choose an example.</div></div><span id="state-tag" class="state-tag">No data</span></div>
+<div class="workflow"><button id="process">Process spectrum</button><button id="structure">Structure &amp; FEFF</button><div class="workflow-space"></div><button id="strategy-shortcut" class="text-button" title="Choose the fitting algorithm and ranges">Differential evolution</button><button id="run-fit" class="primary">Fit spectrum <span aria-hidden="true">↗</span></button><button id="cancel-fit" class="danger" disabled>Stop</button></div>
+<div id="main-error" class="error" hidden></div>
+<nav id="mobile-views" aria-label="Workspace view"><button data-mobile="analysis" class="active">Spectra</button><button data-mobile="structure">Structure</button><button data-mobile="parameters">Parameters</button></nav><div class="analysis-layout">
+<section class="structure-card">
+<div class="structure-heading"><h2>Atomic structure</h2><button id="edit-structure" class="small">Edit structure</button><button id="focus-structure" class="small">Focus path</button></div>
+<div class="structure-tools"><select id="structure-context" aria-label="Atoms shown"><option value="local">Local environment</option><option value="path">Path atoms only</option><option value="cluster">Full cluster</option></select><details class="view-menu"><summary>Appearance</summary><div><button id="close-appearance" class="small">Close appearance</button>
+<label>Representation<select id="structure-style"><option value="ballstick">Ball and stick</option><option value="spheres">Sphere model</option><option value="paths">Highlight paths</option></select></label>
+<label>Atom size<input id="structure-size" type="range" min="0.6" max="1.8" step="0.1" value="1"></label>
+<label>Background<select id="structure-background"><option value="light">Soft gray</option><option value="white">White</option><option value="dark">Dark</option></select></label>
+<label><input id="structure-labels" type="checkbox" checked> Path atom labels</label><label><input id="structure-contacts" type="checkbox" checked> Neighbor connections</label><label><input id="structure-cell" type="checkbox"> Unit cell</label>
+<p class="note">Sphere size is illustrative. Neighbor connections follow a distance cutoff; colored arrows show FEFF paths.</p></div></details></div>
+<div class="atom-numbering"><label>Atom numbering<select id="structure-label-scheme"><option value="site">N(M) · symmetry class (atom)</option><option value="path">Distinct atoms in this path</option></select></label><small id="atom-numbering-note">N: symmetry class; M: atom within that class. 0: central absorber.</small></div>
+<label class="cutoff-control">Display radius (Å)<input id="structure-cutoff" type="number" min="0.5" max="12" step="0.1" value="3.5"></label><div class="structure-stage"><div id="structure-viewport" class="structure-viewport"></div><div class="structure-camera"><select id="structure-direction" aria-label="Viewing direction"><option value="iso">Isometric view</option><option value="path">Path plane</option><option value="x">Along X</option><option value="y">Along Y</option><option value="z">Along Z</option></select><div><button id="structure-zoom-out" title="Zoom out">−</button><button id="structure-zoom-in" title="Zoom in">+</button><button id="reset-structure" title="Reset view">↺</button></div></div></div>
+<div class="structure-hint">Drag to rotate · Ctrl + wheel to zoom</div>
+<div class="structure-caption"><span id="structure-caption">Import a CIF or XYZ structure.</span><span>Orthographic</span></div>
+<div id="path-detail" class="path-detail"></div>
+<div class="path-heading"><h3>Scattering paths <span id="path-count"></span></h3><div><button class="small" id="select-all-paths">All</button><button class="small" id="select-visible-paths">Filtered</button><button class="small" id="clear-paths">Clear</button><button class="small" id="export-paths" title="Export selected path contributions">CSV</button></div></div>
+<input id="path-filter" type="search" aria-label="Filter scattering paths" placeholder="Filter by path, element or SS / MS">
+<p class="selection-note"><span>Show paths</span> <button id="show-model-groups" class="text-button">Choose model groups</button></p><div class="path-columns"><span>Path / representative route</span><span id="path-rms-heading"><span>Path signal RMS</span><br><small id="path-rms-weight">k²χ · Å⁻²</small></span></div><div id="path-list" class="individual-paths"></div>
+<p class="path-note">One representative geometry per FEFF path. Spectral contributions include degeneracy.</p></section>
+<section class="spectra-panel">
+ <div class="spectra-toolbar"><nav class="view-tabs"><button data-view="all">E/k/R overview</button><button data-view="e">E · Absorption</button><button data-view="k" class="active">k · EXAFS</button><button data-view="r">R · Fourier transform</button></nav><button id="reset-zoom">↺</button></div>
+ <div id="model-curve-note" class="note" hidden></div><div class="plot-navigation"><label title="Choose what dragging does in a plot. Read values shows coordinates; box zoom selects an x interval; pan moves a zoomed view.">Mouse action <select id="chart-tool"><option value="inspect">Read values</option><option value="zoom">Box zoom</option><option value="pan">Pan</option></select></label><label title="Choose the parameter set used to draw the model and residual. The experimental spectrum stays the same.">Model curve<select id="model-display"><option value="current">Current parameters</option><option value="fitted">Last fit parameters</option><option value="comparison">Saved parameter set</option></select></label><button id="show-saved-parameters" class="text-button">Saved parameter sets</button></div>
+ <label id="difference-control" hidden><input type="checkbox" id="show-difference"><span>Show difference</span></label><div class="chart-legends" title="Click a legend to show or hide its curve."><div id="series-legend" class="legend"></div><div id="path-legend" class="path-legend"></div></div><input id="show-initial" type="checkbox" hidden>
+ <div data-space="e"><section class="chart-card"><div class="chart-heading"><h2>Absorption μ(E)</h2><select id="energy-mode"><option value="normalized">Normalized μ(E)</option><option value="raw">Raw μ(E)</option></select><label><input id="show-background" type="checkbox">Background curves</label></div><div class="plot-host" id="plot-e"></div><p id="energy-note" class="plot-note"></p></section><section class="chart-card residual-card"><h3>Residual · experiment − model</h3><div id="e-residual-legend" class="residual-legend"></div><div class="plot-host" id="plot-e-residual"></div></section></div>
+ <div data-space="k"><section class="chart-card"><div class="chart-heading"><h2 id="k-title">EXAFS · k²χ(k)</h2><label>k weight<select id="chart-kweight"><option value="1">kχ(k)</option><option value="2" selected>k²χ(k)</option><option value="3">k³χ(k)</option></select></label></div><div class="plot-host" id="plot-k"></div></section><section class="chart-card residual-card"><h3>Residual · experiment − model</h3><div id="k-residual-legend" class="residual-legend"></div><div class="plot-host" id="plot-k-residual"></div></section></div>
+ <div data-space="r"><details class="fourier-options" open><summary>k → R Fourier transform</summary><div id="fourier-controls"></div><div class="fourier-footer"><button id="reset-fourier" class="small" title="Restore this spectrum’s initial k interval, Hanning window, dk and k² weighting. Fitted parameters are preserved.">Restore initial settings</button><span id="fourier-coverage" class="note"></span></div><p id="fourier-feedback" class="note" role="status" hidden></p><span id="window-label" class="note"></span></details><section class="chart-card"><div class="chart-heading"><h2>Fourier transform χ(R)</h2><select id="r-mode"><option value="mag">Magnitude</option><option value="re">Real part</option><option value="im">Imaginary part</option></select><button id="select-r-range" title="Drag across either R plot to set the fitting interval">Select fit interval</button></div><div class="plot-host" id="plot-r"></div><p id="r-contribution-note" class="plot-note"></p></section><section class="chart-card residual-card"><h3>Residual · real and imaginary parts</h3><div id="r-residual-legend" class="residual-legend"></div><div class="plot-host" id="plot-residual"></div></section></div>
+ <select id="residual-mode" hidden><option value="r">r</option></select><div id="fit-range-label" class="fit-range"></div><div class="statusbar"><span id="compute-time"></span><span id="model-note"></span></div>
+ </section></div>
+ </main>
+<aside class="controls"><h2 id="mode-heading">Model parameters</h2><nav class="tabs"><button data-tab="explore" class="active">Parameters</button><button data-tab="fit">Fit settings</button><button data-tab="results">Results</button></nav>
+<section class="panel" id="panel-explore"><section class="coordination-card" id="amplitude-setup"><label class="field">Fit amplitude as<select id="fit-quantity"><option value="coordination">Coordination number N · fixed S₀²</option><option value="effective">Amplitude multiplier A · N not determined</option></select></label><div id="coordination-setup"><div class="calibration-row"><label class="field">Fixed S₀²<input id="s02" type="number" min=".1" max="1.5" step=".01" value="0.90" placeholder="Default 0.90"></label><button id="apply-s02" class="small">Apply</button></div><label class="field">S₀² value source<select id="s02-basis"><option value="assumed">Assumed value</option><option value="reference">Reference calibration supplied</option></select></label><p class="calibration-state" id="calibration-state"></p><p class="note">S₀² starts at 0.90. Enter a reference value when available; it stays fixed while N is fitted.</p></div><p class="note" id="effective-setup" hidden>Fit a dimensionless multiplier of the FEFF path signal.</p></section><div class="edit-toolbar"><button id="undo" class="small">Undo</button><button id="redo" class="small">Redo</button><button id="restore-fit" class="small">Restore fit</button></div><label class="field" id="scope-field">Parameter group<select id="scope" class="wide"><option value="all">All groups</option></select></label><div id="parameters"></div>
+<details id="model-group-settings"><summary>Parameter sharing & model groups</summary><div id="links"></div><h3>Included in the calculation</h3><div id="path-groups" class="path-list"></div></details>
+
+<details id="saved-parameter-sets"><summary>Saved parameter sets</summary><p class="note">Save the current model parameters to compare them later.</p><button id="snapshot" class="small">Save current parameters</button><div id="snapshots" class="note"></div></details></section>
+<section class="panel" id="panel-fit" hidden>
+<p class="note">Compare the real and imaginary parts in R space.</p>
+<div class="row"><label class="field">k minimum (Å⁻¹)<input id="fit-kmin" type="number" step=".1" value="2.5"></label><label class="field">k maximum (Å⁻¹)<input id="fit-kmax" type="number" step=".1" value="13"></label></div>
+<div class="row"><label class="field">R minimum (Å)<input id="fit-rmin" type="number" step=".1" value="1"></label><label class="field">R maximum (Å)<input id="fit-rmax" type="number" step=".1" value="3"></label></div>
+<section id="fit-group-scope" class="fit-group-scope"></section>
+<div class="row"><label class="field">k weight<select id="fit-kweight"><option>1</option><option selected>2</option><option>3</option></select></label><label class="field">Window taper dk (Å⁻¹)<input id="fit-dk" type="number" min=".1" max="4" step=".1" value="1"></label></div>
+<label class="field">Window function<select id="fit-window"><option value="hanning">Hanning</option><option value="parzen">Parzen</option><option value="welch">Welch</option><option value="sine">Sine</option><option value="kaiser">Kaiser–Bessel</option></select></label><details id="fit-search-options"><summary>Advanced search settings</summary><label class="field">Search strategy<select id="fit-algorithm"><option value="differential_evolution">Differential evolution + local refinement</option><option value="variable_projection">Bounded variable projection + differential evolution</option><option value="lshade">L-SHADE + local refinement</option><option value="adaptive_de">jDE + local refinement</option><option value="cmaes">CMA-ES + local refinement</option><option value="particle_swarm">Particle swarm + local refinement</option><option value="genetic">Genetic search + local refinement</option><option value="multistart">Sobol + multistart least squares</option><option value="dual_annealing">Dual annealing + local refinement</option><option value="basinhopping">Basin hopping + local refinement</option><option value="shgo">SHGO + local refinement</option><option value="direct">DIRECT + local refinement</option><option value="hybrid">Bayesian LogEI + local refinement</option><option value="turbo">Trust-region Bayesian + local refinement</option><option value="local">Single-start local least squares</option></select></label>
+<div class="row"><label class="field">Time limit (s; 0 = unlimited)<input id="fit-budget_seconds" type="number" min="0" value="0"></label><label class="field">Random seed<input id="fit-seed" type="number" value="2026"></label></div>
+<label class="field">Global search trials<input id="fit-max_evaluations" type="number" min="8" max="1000000" value="2048"></label>
+
+</details></section>
+<section class="panel" id="panel-results" hidden><div id="results"><div class="empty">Fit results will appear here.</div></div></section><div class="compute-panel"><button id="fit-log" class="text-button">Calculation log</button></div></aside></div>
+<dialog id="dialog"><div class="dialog-head"><h2 id="dialog-title"></h2><button id="dialog-close" class="quiet" aria-label="Close dialog">×</button></div><div id="dialog-body" class="dialog-body"></div><div id="dialog-error" class="error" hidden></div><div id="dialog-actions" class="dialog-actions"></div></dialog>
+<input id="spectrum-files" type="file" multiple accept=".txt,.dat,.csv,.xmu,.xdi" hidden><input id="project-file" type="file" accept=".exafslive" hidden><div id="toast" class="toast" hidden role="status"></div><script>
+// Load language controls independently, so a model/viewer initialization error
+// cannot leave both the language selector and the connection status frozen.
+(async () => {
+  const status = document.querySelector('#connection');
+  const message = document.querySelector('#main-error');
+  const select = document.querySelector('#language');
+  document.documentElement.dataset.startup = 'loading';
+  try {
+    const language = await import('./i18n.mjs');
+    language.installLanguage();
+    const app = await import('./main.mjs');
+    await app.ready;
+    document.documentElement.dataset.startup = 'ready';
+  } catch (cause) {
+    console.error('EXAFS Live startup failed:', cause);
+    document.documentElement.dataset.startup = 'failed';
+    const explain = () => {
+      const zh = select.value === 'zh';
+      status.textContent = zh ? '启动失败' : 'Startup failed';
+      message.textContent = zh
+        ? '应用未能启动。请刷新页面；若仍无法启动，请通过启动程序重新打开 EXAFS Live。'
+        : 'The application could not start. Reload this page. If the problem persists, reopen EXAFS Live using the launcher.';
+      message.hidden = false;
+    };
+    select.addEventListener('change', explain);
+    explain();
+  }
+})();
+</script></body></html>

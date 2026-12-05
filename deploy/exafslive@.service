@@ -1,0 +1,30 @@
+[Unit]
+Description=EXAFS Live single-site workspace for %i
+After=local-fs.target
+
+[Service]
+Type=simple
+DynamicUser=yes
+User=exafs-%i
+Group=www-data
+StateDirectory=exafs-%i
+StateDirectoryMode=0700
+RuntimeDirectory=exafs-%i
+RuntimeDirectoryMode=0750
+EnvironmentFile=/etc/exafslive/site.env
+Environment=HOME=/var/lib/exafs-%i
+Environment=OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
+Environment=MPLBACKEND=Agg PYTHONDONTWRITEBYTECODE=1
+WorkingDirectory=/opt/exafslive
+ExecStart=/opt/exafslive/.venv/bin/python -u backend/server.py --work-dir /var/lib/exafs-%i --unix-socket /run/exafs-%i/http.sock --public-origin ${PUBLIC_ORIGIN}
+Restart=on-failure
+RestartSec=3
+TimeoutStopSec=60
+UMask=0077
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+
+[Install]
+WantedBy=multi-user.target

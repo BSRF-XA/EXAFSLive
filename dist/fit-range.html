@@ -1,0 +1,13 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>拟合区间与参数范围</title>
+<style>body{font:16px/1.8 system-ui,"Microsoft YaHei";max-width:900px;margin:40px auto;padding:0 24px;color:#243e4b}h1{font-size:28px}h2{font-size:20px}table{border-collapse:collapse;width:100%}td,th{padding:10px;border-bottom:1px solid #d4e1e8;text-align:left}code{background:#eef4f6}a{color:#156b88}</style>
+<h1>拟合区间与参数范围</h1>
+<p>R 拟合区间决定实验谱与计算谱在哪一段进行比较。EXAFS Live 与 Larch 一样，对复数 χ(R) 的实部和虚部计算残差。总谱由所有已计入模型的路径相加后，再使用同一 k 权重和窗函数进行傅里叶变换。</p>
+<h2>单吸收位点模型</h2><p>“参与参数拟合的路径组”决定哪些组的 N、ΔR、σ² 或振幅倍率可以由拟合参数控制。“计入总谱”决定哪些路径参与计算。这两个设置分别保存。</p>
+<p>默认选组规则为：使用当前结构载入时的参考参数计算每组 χ(R)，选择其最大模值峰位于所选 R 区间内的组。改变 k 区间、窗函数、k 权重或 R 区间时重新执行此规则；拖动拟合参数时保持组选择稳定。也可以切换为手动选择。该规则是本软件的初始选组方法；Artemis 提供的是基于指定 k/R 区间的路径贡献排序。两者均需结合路径谱检查模型。</p>
+<p>例如，只选中第一壳层对应的组时，该组的 N、ΔR 和 σ² 可参与拟合；其它计入总谱的组保留当前结构参数。全局 ΔE₀ 对齐所有路径的能量起点。选中多个组且启用共享 ΔR 时，各组满足相同相对距离变化：ΔRⱼ/Rⱼ = ΔRref/Rref；共享 σ² 表示这些组采用同一个数值。</p>
+<h2>多吸收位点与构型集合</h2><p>各组分的权重与结构配位数保持固定。ΔE₀、均匀应变与附加 σ² 作用于完整集合。第一壳层区间拟合得到的是该集合模型的共享参数；远壳层的距离和 σ² 随共享约束计算，并在结果中标明来源。附加 σ² 与显式构型中的距离分布分别处理。</p>
+<h2>如何判断某个远壳层参数是否值得释放</h2><p>先检查该组在实际拟合区间中的复数傅里叶信号，再比较参数变化引起的区间内响应、参数相关性与标准误差。有限 k 区间、散射相移及窗函数会改变峰位置与峰宽，因此选组依据包含实际路径谱，而不是直接比较 R_eff 与 R 上限。</p>
+<p>每次拟合保存所用区间、计入总谱的组、参与参数拟合的组，以及最终参数处的局部灵敏度。灵敏度来自 Larch 同一加权残差的有限差分；归一化参数步长为边界跨度的 10⁻⁵。SVD 数值秩阈值为 max(smax × 10⁻¹⁰, 10⁻¹⁵)。该阈值用于识别数值线性相关；实际参数精度还由噪声、相关性、参数边界与模型决定。</p>
+<table><tr><th>结果标签</th><th>含义</th></tr><tr><td>本组拟合值</td><td>该组拥有独立变化的参数。</td></tr><tr><td>共享约束计算值</td><td>由多个组共用的参数或表达式计算。</td></tr><tr><td>固定</td><td>拟合中保留输入值。</td></tr><tr><td>参考结构值</td><td>由坐标、计数半径及固定组分权重计算。</td></tr></table>
+<h2>来源</h2><p><a href="https://xraypy.github.io/xraylarch/xafs_feffit.html">Larch：FEFF 路径拟合、参数约束、复数 R 残差与信息量</a><br><a href="https://xraypy.github.io/xraylarch/xafs_fourier.html">Larch：XAFS 傅里叶变换</a><br><a href="https://bruceravel.github.io/demeter/documents/Artemis/feff/paths.html#path-ranking">Artemis：路径贡献排序</a></p>
+</html>

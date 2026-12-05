@@ -1,0 +1,24 @@
+# Place inside the nginx http context. A tester has one account and one socket.
+upstream exafs_researcher1 { server unix:/run/exafs-researcher1/http.sock; }
+map $remote_user $exafs_upstream {
+    default "";
+    researcher1 exafs_researcher1;
+}
+server {
+    listen 443 ssl;
+    server_name xafs.example.org;
+    ssl_certificate /etc/exafslive/tls/fullchain.pem;
+    ssl_certificate_key /etc/exafslive/tls/privkey.pem;
+    ssl_protocols TLSv1.2 TLSv1.3;
+    auth_basic "EXAFS Live";
+    auth_basic_user_file /etc/exafslive/users.htpasswd;
+    client_max_body_size 100000000;
+    location / {
+        proxy_set_header Host $http_host;
+        proxy_set_header Authorization "";
+        proxy_set_header Connection "";
+        proxy_http_version 1.1;
+        proxy_read_timeout 120s;
+        proxy_pass http://$exafs_upstream;
+    }
+}

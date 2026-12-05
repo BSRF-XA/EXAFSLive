@@ -1,0 +1,17 @@
+import assert from 'node:assert/strict';
+import {parseTable,mapSpectrum,mergeSpectra} from '../dist/imports.mjs';
+const data=Array.from({length:60},(_,i)=>[9+i*.002,100,50,10,20].join(',')).join('\n');
+const table=parseTable('Energy,I0,It,F1,F2\n'+data);
+assert.equal(table.headers[3],'F1');
+assert(Math.abs(mapSpectrum(table,{mode:'transmission',unit:'keV'}).mu[0]-Math.log(2))<1e-12);
+assert.equal(mapSpectrum(table,{mode:'fluorescence',channels:[3,4],unit:'keV'}).mu[0],.3);
+assert.equal(mapSpectrum(table,{mode:'yield',signal:3,unit:'keV'}).mu[0],.1);
+assert.throws(()=>mapSpectrum(table,{mode:'fluorescence',channels:[]}));
+assert.throws(()=>mapSpectrum(table,{mode:'yield',signal:1}));
+assert.throws(()=>parseTable(data+'\nNaN,2,3,4,5'));
+assert.throws(()=>parseTable(data+'\n1,2'));
+const raw=mapSpectrum(table,{unit:'keV'}),r={id:'a',raw,processing:{element:'Cu',edge:'K',settings:{energy_shift:0}}};
+const merged=mergeSpectra([r,{...r,id:'b'}]);
+assert.deepEqual(merged.raw.mu,raw.mu);assert.equal(merged.repeat_spectra.length,2);
+assert.throws(()=>mergeSpectra([r,{...r,processing:{element:'Fe',edge:'K',settings:{}}}]));
+console.log('Text headers, transmission, fluorescence, yield, invalid values, repeat merge: passed');
